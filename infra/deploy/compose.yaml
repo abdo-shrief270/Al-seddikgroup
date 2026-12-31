@@ -1,4 +1,5 @@
-# The site on a server: one container with the files, behind the server's front door. The server gives VERSION, REGISTRY,
+# The site on a server: one container with the files, behind the server's front door, and one that sends the booking form
+# as an email (its settings: mail.env.example). The server gives VERSION, REGISTRY,
 # NETWORK_SUBNET, EDGE_SUBNET and EDGE_NETWORK; SITE_HOST is a setting (compose.env.example).
 name: alseddik
 
@@ -21,6 +22,25 @@ services:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ready || exit 1"]
       interval: 3s
       retries: 20
+
+  booking:
+    image: ${REGISTRY:?}/alseddik-booking:${VERSION:?}
+    restart: unless-stopped
+    mem_limit: 32m
+    read_only: true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options: { max-size: 20m, max-file: "5" }
+    env_file: [mail.env]
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+    networks:
+      default: {}
+    healthcheck:
+      test: ["CMD", "/booking", "check"]
+      interval: 5s
+      retries: 12
 
 networks:
   default:

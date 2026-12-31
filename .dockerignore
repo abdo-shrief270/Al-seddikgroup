@@ -1,3 +1,4 @@
 *
 !infra/deploy/Caddyfile
 !apps/site
+!apps/booking
