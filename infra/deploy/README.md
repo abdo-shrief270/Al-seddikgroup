@@ -5,5 +5,5 @@ the server starts it; if the public address does not answer with the new version
 button goes back to the version before.
 
 The server's tools and the settings live in the owner's private repository `infrastructure`; `tools/release/` and `release.yml` are
-copies of its templates. After a change to `style.css` or `script.js`, make the `.min` files again and raise `?v=` in `index.html`:
+copies of its templates. After a change to `style.css` or `script.js` in `apps/site/`, make the `.min` files again and raise `?v=` in `index.html`:
 only the `.min` files are served.
