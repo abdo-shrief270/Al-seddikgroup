@@ -1,0 +1,10 @@
+*
+!infra/deploy/Caddyfile
+!index.html
+!thanks.html
+!robots.txt
+!sitemap.xml
+!style.min.css
+!script.min.js
+!fonts
+!images

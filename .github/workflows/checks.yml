@@ -1,0 +1,23 @@
+name: Checks
+on:
+  push:
+    branches-ignore: ["dependabot/**"]
+  pull_request:
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker build --quiet -t site:check -f infra/deploy/site.Dockerfile .
+      - run: bash infra/deploy/tests/site.sh site:check
+      - name: The Compose file is whole
+        run: |
+          VERSION=v0.0.0 REGISTRY=x NETWORK_SUBNET=172.31.250.0/24 EDGE_SUBNET=172.31.251.0/24 EDGE_NETWORK=x SITE_HOST=example.com \
+            docker compose -f infra/deploy/compose.yaml config --quiet

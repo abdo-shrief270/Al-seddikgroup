@@ -1,0 +1,33 @@
+# The site behind the server's front door. Plain HTTP: only the front door can reach it.
+{
+	admin off
+	auto_https off
+}
+:80 {
+	# Says which version runs. The site has no database and no cache, so nothing else can be unwell.
+	handle /ready {
+		header Content-Type application/json
+		header Cache-Control no-store
+		respond `{"version":"{$VERSION}","database":true,"cache":null}`
+	}
+	@elsewhere not host {$SITE_HOST}
+	handle @elsewhere {
+		redir https://{$SITE_HOST}{uri} permanent
+	}
+	handle {
+		root * /srv/site
+		encode zstd gzip
+		header {
+			X-Content-Type-Options nosniff
+			X-Frame-Options SAMEORIGIN
+			Referrer-Policy strict-origin-when-cross-origin
+			-Server
+		}
+		@lasting path /fonts/* /images/*
+		header @lasting Cache-Control "public, max-age=604800"
+		file_server
+	}
+	handle_errors {
+		respond "{err.status_code}" {err.status_code}
+	}
+}
