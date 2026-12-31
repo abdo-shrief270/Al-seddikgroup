@@ -16,8 +16,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: docker build --quiet -t site:check -f infra/deploy/site.Dockerfile .
-      - run: bash infra/deploy/tests/site.sh site:check
+      - run: docker build --quiet -t booking:check -f infra/deploy/booking.Dockerfile . # runs its tests
+      - run: bash infra/deploy/tests/site.sh site:check booking:check
       - name: The Compose file is whole
         run: |
+          cp infra/deploy/mail.env.example infra/deploy/mail.env
           VERSION=v0.0.0 REGISTRY=x NETWORK_SUBNET=172.31.250.0/24 EDGE_SUBNET=172.31.251.0/24 EDGE_NETWORK=x SITE_HOST=example.com \
             docker compose -f infra/deploy/compose.yaml config --quiet

@@ -10,6 +10,15 @@
 		header Cache-Control no-store
 		respond `{"version":"{$VERSION}","database":true,"cache":null}`
 	}
+	# The booking form. The visitor's address is the one that the front door wrote; only the front door reaches this Caddy.
+	handle /booking {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy booking:8080 {
+			header_up X-Visitor {http.request.header.X-Forwarded-For}
+		}
+	}
 	@elsewhere not host {$SITE_HOST}
 	handle @elsewhere {
 		redir https://{$SITE_HOST}{uri} permanent
